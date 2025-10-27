@@ -14,6 +14,7 @@ class MCPServer:
         # This is the Server Name
         print("Starting Simple MCP Server...")
         self.server = Server("mcp-server")
+        #step below is to used calling handling, configuring what handles what tools etc.,
         self._register_handlers()
 
 
@@ -22,6 +23,7 @@ class MCPServer:
         print("Registering MCP Tool handlers...")
         @self.server.list_tools()
         async def list_tools() -> List[Tool]:
+            print("Registering list_tools handler...")
             return self.get_tool_definitions()
 
         @self.server.call_tool()
@@ -67,6 +69,7 @@ class MCPServer:
         }
         
     def get_tool_definitions(self) -> List[Tool]:
+        print("Getting tool definitions...")
         return [
             Tool(
                 name="calculate",
@@ -97,10 +100,11 @@ async def main():
     mcp_server = MCPServer()
 
     try:
+
         await mcp_server.start()
         print("MCP Server is running. Press Ctrl+C to stop.")
 
-        # Run MCP server via stdio
+        # Run MCP server via stdio -connect from claude destop use stdio.
         from mcp.server.stdio import stdio_server
         async with stdio_server() as (read_stream, write_stream):
             await mcp_server.server.run(

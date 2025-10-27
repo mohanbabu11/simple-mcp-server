@@ -16,6 +16,7 @@ app = FastAPI(
 mcp_server: Optional[MCPServer] = None
 
 def _get_mcp_server() -> MCPServer:
+    print("_get_mcp_server called")
     if not mcp_server:
         raise HTTPException(status_code=503, detail="MCP server not initialized")
     return mcp_server
@@ -28,12 +29,21 @@ class HealthResponse(BaseModel):
 
 @app.on_event("startup")
 async def startup_event() -> None:
-    print("Starting Simple MCP Server...")
+    print("Starting main of Simple MCP Server...")
     global mcp_server
     mcp_server = MCPServer()
 
+@app.on_event("shutdown")
+async def shutdown_event() -> None:
+    print("Shutting down Simple MCP Server...")
+    global mcp_server
+    if mcp_server:
+        await mcp_server.stop()
+        mcp_server = None
+
 def _tool_to_dict(tool: Any) -> Dict[str, Any]:
     """Serialize MCP Tool objects without assuming Pydantic version"""
+    print("Serializing tool:", tool)
     if hasattr(tool, "model_dump"):
         return tool.model_dump()
     if hasattr(tool, "dict"):
