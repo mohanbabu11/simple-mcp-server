@@ -12,18 +12,22 @@ class MCPServer:
 
     def __init__(self):
         # This is the Server Name
+        print("Starting Simple MCP Server...")
         self.server = Server("mcp-server")
         self._register_handlers()
 
 
     def _register_handlers(self):
 
+        print("Registering MCP Tool handlers...")
         @self.server.list_tools()
         async def list_tools() -> List[Tool]:
             return self.get_tool_definitions()
 
         @self.server.call_tool()
+        
         async def call_tool(name: str, arguments: Dict[str, Any]) -> List[TextContent]:
+            print("Registering call_tool handler...")
             try:
                 result = await self.execute_tool(name, arguments)
                 serialized = json.dumps(result, default=str)
@@ -32,6 +36,8 @@ class MCPServer:
                 return [TextContent(type="text", text=f"Error: {str(e)}")]
 
     async def execute_tool(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+
+        print("execute_tool called with:", name, arguments)
         tool_name = name.lower()
         if tool_name == "calculate":
             self._require_arguments(arguments, ("operation", "a", "b"))
@@ -92,7 +98,7 @@ async def main():
 
     try:
         await mcp_server.start()
-        logger.info("Simple MCP Server started successfully")
+        print("MCP Server is running. Press Ctrl+C to stop.")
 
         # Run MCP server via stdio
         from mcp.server.stdio import stdio_server
@@ -108,5 +114,6 @@ async def main():
         await mcp_server.stop()
 
 if __name__ == "__main__":
+    print("MCP main server call")
     asyncio.run(main())
         

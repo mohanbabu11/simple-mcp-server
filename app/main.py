@@ -28,6 +28,7 @@ class HealthResponse(BaseModel):
 
 @app.on_event("startup")
 async def startup_event() -> None:
+    print("Starting Simple MCP Server...")
     global mcp_server
     mcp_server = MCPServer()
 
