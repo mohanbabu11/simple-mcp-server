@@ -1,5 +1,6 @@
 services:
   # MCP Server with Health API
+  # allows multiple services to connect and use tools. set up everything in one single file.
   mcp-server:
     build:
       context: .
